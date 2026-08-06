@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Vibes & Letras · app</title>
+  <!-- Font Awesome Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0b0b0b;
+      color: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    /* APP CONTAINER — estilo Spotify/Apple Music */
+    .app {
+      max-width: 430px;
+      width: 100%;
+      background: #111111;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      padding: 20px 16px 24px;
+      position: relative;
+      border: 1px solid #2a2a2a;
+    }
+
+    /* cabeçalho com logo e adm */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ff3b3b, #cc0000);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+    .logo span {
+      color: #ffffff;
+      font-weight: 300;
+      font-size: 1rem;
+      margin-left: 4px;
+      background: #1f1f1f;
+      padding: 0 8px;
+      border-radius: 40px;
+      border-left: 2px solid #cc0000;
+    }
+    .admin-badge {
+      background: #1a1a1a;
+      border: 1px solid #cc0000;
+      border-radius: 40px;
+      padding: 4px 12px;
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: #ffb3b3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-badge i {
+      color: #cc0000;
+      font-size: 0.8rem;
+    }
+
+    /* pesquisa */
+    .search-bar {
+      background: #1e1e1e;
+      border-radius: 40px;
+      padding: 10px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      border: 1px solid #2c2c2c;
+      transition: 0.2s;
+    }
+    .search-bar:focus-within {
+      border-color: #cc0000;
+      box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.3);
+    }
+    .search-bar i {
+      color: #888;
+      margin-right: 12px;
+      font-size: 1rem;
+    }
+    .search-bar input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .search-bar input::placeholder {
+      color: #5e5e5e;
+      font-weight: 300;
+    }
+
+    /* botões de ação principais */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      flex: 1;
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      color: #eee;
+      padding: 12px 6px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.15s;
+      cursor: default;
+      min-width: 100px;
+    }
+    .action-btn i {
+      color: #cc0000;
+      font-size: 1rem;
+    }
+    .action-btn:hover {
+      background: #2a2a2a;
+      border-color: #cc0000;
+    }
+
+    /* Cards de música */
+    .music-card {
+      background: #181818;
+      border-radius: 20px;
+      padding: 14px 14px 12px;
+      margin-bottom: 18px;
+      border: 1px solid #262626;
+      transition: 0.2s;
+    }
+    .music-card:hover {
+      border-color: #cc0000;
+      background: #1f1f1f;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .cover {
+      width: 70px;
+      height: 70px;
+      background: #2a2a2a;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cc0000;
+      font-size: 2rem;
+      flex-shrink: 0;
+      background-image: linear-gradient(145deg, #1f1f1f, #111);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .music-info {
+      flex: 1;
+    }
+    .music-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.3px;
+      color: #fff;
+    }
+    .music-artist {
+      color: #a0a0a0;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .music-artist i {
+      color: #cc0000;
+      font-size: 0.7rem;
+    }
+
+    .music-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      border-top: 1px solid #262626;
+      padding-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meta-left {
+      display: flex;
+      gap: 16px;
+      color: #aaa;
+      font-size: 0.8rem;
+    }
+    .meta-left i {
+      color: #cc0000;
+      margin-right: 4px;
+    }
+    .meta-left span {
+      display: flex;
+      align-items: center;
+    }
+
+    .meta-right {
+      display: flex;
+      gap: 12px;
+    }
+    .meta-right i {
+      color: #777;
+      font-size: 1.1rem;
+      cursor: default;
+      transition: 0.15s;
+    }
+    .meta-right i:hover {
+      color: #cc0000;
+    }
+    .meta-right .fa-heart {
+      color: #cc0000;
+    }
+
+    .lyrics-snippet {
+      margin-top: 10px;
+      background: #0f0f0f;
+      border-radius: 40px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      color: #b0b0b0;
+      border-left: 3px solid #cc0000;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* perfil do usuário (exemplo) */
+    .profile-section {
+      background: #141414;
+      border-radius: 30px;
+      padding: 16px;
+      margin-top: 12px;
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      background: #2c2c2c;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: #cc0000;
+      border: 2px solid #cc0000;
+      flex-shrink: 0;
+      background-image: linear-gradient(145deg, #1a1a1a, #222);
+    }
+
+    .profile-details {
+      flex: 1;
+    }
+    .profile-name {
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+    .profile-handle {
+      color: #999;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .profile-handle i {
+      color: #cc0000;
+      font-size: 0.7rem;
+    }
+
+    .edit-profile-btn {
+      background: transparent;
+      border: 1px solid #cc0000;
+      color: #eee;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: default;
+      transition: 0.1s;
+    }
+    .edit-profile-btn i {
+      color: #cc0000;
+    }
+    .edit-profile-btn:hover {
+      background: #cc0000;
+      color: #fff;
+    }
+    .edit-profile-btn:hover i {
+      color: #fff;
+    }
+
+    /* comentários / curtidas */
+    .comment-box {
+      background: #1a1a1a;
+      border-radius: 30px;
+      padding: 8px 16px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #2c2c2c;
+    }
+    .comment-box i {
+      color: #888;
+    }
+    .comment-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ddd;
+      width: 100%;
+      padding: 8px 0;
+      font-size: 0.9rem;
+    }
+    .comment-box input::placeholder {
+      color: #555;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: #444;
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+      border-top: 1px solid #1f1f1f;
+      padding-top: 16px;
+    }
+    .footer-note i {
+      color: #cc0000;
+      margin: 0 4px;
+    }
+
+    /* responsividade */
+    @media (max-width: 480px) {
+      .app { padding: 16px 12px; }
+      .action-btn { font-size: 0.7rem; padding: 10px 4px; min-width: 70px; }
+      .cover { width: 60px; height: 60px; }
+    }
+
+    /* pequenos badges */
+    .badge-red {
+      background: #cc0000;
+      color: white;
+      font-size: 0.55rem;
+      border-radius: 40px;
+      padding: 0 8px;
+      font-weight: 600;
+    }
+
+    /* simulação de upload / link */
+    .upload-sim {
+      background: #1a1a1a;
+      border: 1px dashed #cc0000;
+      border-radius: 30px;
+      padding: 8px 14px;
+      color: #ccc;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 10px;
+    }
+    .upload-sim i {
+      color: #cc0000;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <h1>Vibes <span>&</span> Letras</h1>
+    </div>
+    <div class="admin-badge">
+      <i class="fas fa-crown"></i> 10guilhermezy
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Pesquise músicas, artistas, letras...">
+  </div>
+
+  <!-- AÇÕES: upload + perfil -->
+  <div class="action-row">
+    <div class="action-btn"><i class="fas fa-upload"></i> Enviar</div>
+    <div class="action-btn"><i class="fas fa-user-edit"></i> Editar perfil</div>
+  </div>
+
+  <!-- DESTAQUE UPLOAD (exemplo) -->
+  <div class="upload-sim">
+    <i class="fas fa-file-audio"></i> MP3 / M4A · capa · letra
+  </div>
+
+  <!-- CARD MÚSICA 1 -->
+  <div class="music-card">
+    <div class="card-top">
+      <div class="cover">
+        <i class="fas fa-compact-disc"></i>
+      </div>
+      <div class="music-info">
+        <div class="music-title">Noite & Fumaça</div>
+        <div class="music-artist"><i class="fas fa-user"></i> 10guilhermezy</div>
+      </div>
+    </div>
+    <div class="lyrics-snippet">
+      “ E a noite vem, fumaça no ar, vibes e letras pra te levar... ”
+    </div>
+    <div class="music-meta">
+      <div class="meta-left">
+        <span><i class="fas fa-heart"></i> 148</span>
+        <span><i class="fas fa-comment"></i> 23</span>
+        <span><i class="fas fa-user-plus"></i> 12</span>
+      </div>
+      <div class="meta-right">
+        <i class="fas fa-heart"></i>
+        <i class="fas fa-comment"></i>
+        <i class="fas fa-user-plus"></i>
+      </div>
+    </div>
+    <!-- comentário exemplo -->
+    <div class="comment-box">
+      <i class="fas fa-comment-dots"></i>
+      <input type="text" placeholder="Comente essa vibes...">
+    </div>
+  </div>
+
+  <!-- CARD MÚSICA 2 -->
+  <div class="music-card">
+    <div class="card-top">
+      <div class="cover">
+        <i class="fas fa-guitar"></i>
+      </div>
+      <div class="music-info">
+        <div class="music-title">Vento Sul</div>
+        <div class="music-artist"><i class="fas fa-user"></i> maria_letras</div>
+      </div>
+    </div>
+    <div class="lyrics-snippet">
+      “ Sopra o vento sul, leva minha voz, quero te encontrar... ”
+    </div>
+    <div class="music-meta">
+      <div class="meta-left">
+        <span><i class="fas fa-heart"></i> 89</span>
+        <span><i class="fas fa-comment"></i> 14</span>
+        <span><i class="fas fa-user-plus"></i> 7</span>
+      </div>
+      <div class="meta-right">
+        <i class="fas fa-heart" style="color:#cc0000;"></i>
+        <i class="fas fa-comment"></i>
+        <i class="fas fa-user-plus"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD MÚSICA 3 (com capa ilustrada) -->
+  <div class="music-card">
+    <div class="card-top">
+      <div class="cover" style="background: #1e1e1e; display: flex; align-items: center; justify-content: center; color: #cc0000;">
+        <i class="fas fa-microphone-alt" style="font-size: 2rem;"></i>
+      </div>
+      <div class="music-info">
+        <div class="music-title">Céu de Janeiro</div>
+        <div class="music-artist"><i class="fas fa-user"></i> lucasvibe</div>
+      </div>
+    </div>
+    <div class="lyrics-snippet">
+      “ Céu de janeiro, calor que vem, a gente canta até o sol se pôr... ”
+    </div>
+    <div class="music-meta">
+      <div class="meta-left">
+        <span><i class="fas fa-heart"></i> 204</span>
+        <span><i class="fas fa-comment"></i> 41</span>
+        <span><i class="fas fa-user-plus"></i> 19</span>
+      </div>
+      <div class="meta-right">
+        <i class="fas fa-heart"></i>
+        <i class="fas fa-comment"></i>
+        <i class="fas fa-user-plus"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFIL DO USUÁRIO (editável) -->
+  <div class="profile-section">
+    <div class="profile-avatar">
+      <i class="fas fa-user-astronaut"></i>
+    </div>
+    <div class="profile-details">
+      <div class="profile-name">Guilherme Z.</div>
+      <div class="profile-handle">
+        <i class="fas fa-at"></i> 10guilhermezy 
+        <span class="badge-red">ADM</span>
+        <span style="color:#666; margin-left: 4px;">· 32 músicas</span>
+      </div>
+    </div>
+    <div class="edit-profile-btn">
+      <i class="fas fa-pen"></i> Editar
+    </div>
+  </div>
+
+  <!-- pequeno indicador de seguir / comentários extras -->
+  <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+    <div style="background: #1a1a1a; border-radius: 40px; padding: 6px 16px; font-size: 0.75rem; border: 1px solid #2c2c2c;">
+      <i class="fas fa-user-friends" style="color:#cc0000;"></i> Seguindo 12
+    </div>
+    <div style="background: #1a1a1a; border-radius: 40px; padding: 6px 16px; font-size: 0.75rem; border: 1px solid #2c2c2c;">
+      <i class="fas fa-headphones" style="color:#cc0000;"></i> Ouvindo agora
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-note">
+    <i class="fas fa-music"></i> Vibes & Letras · criado por 10guilhermezy <i class="fas fa-heart" style="color:#cc0000;"></i>
+  </div>
+
+</div>
+<!-- fim app -->
+</body>
+</html>
